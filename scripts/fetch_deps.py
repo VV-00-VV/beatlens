@@ -32,7 +32,9 @@ DEPS = {
         "kind": "zip",
         "members": [
             ("deno.exe", "tools/deno.exe"),
-            ("LICENSE.md", "licenses/Deno-LICENSE.md"),
+            ("LICENSE.md", "licenses/Deno-LICENSE.md"),   # ← ЭТУ СТРОКУ УДАЛИТЬ
+        ],
+    },
         ],
     },
     "ffmpeg": {
