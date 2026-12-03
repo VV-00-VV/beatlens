@@ -70,7 +70,7 @@ def extract_zip(data: bytes, members: list[tuple[str, str]], out: pathlib.Path) 
             matches = [n for n in names if n.endswith(suffix)]
             if not matches:
                 # 🔧 Файл не найден — пропускаем с предупреждением вместо ошибки
-                print(f"  ⚠ warning: member ending with {suffix!r} not found in archive, skipping", flush=True)
+                             print(f"  [WARN] member ending with {suffix!r} not found in archive, skipping", flush=True)
                 continue
             # Prefer the shortest path (avoids nested duplicate folders).
             src = min(matches, key=len)
