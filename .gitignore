@@ -1,0 +1,8 @@
+build/
+.cache/
+vendor/
+installer/Output/
+*.user
+*.suo
+.vs/
+CMakeUserPresets.json

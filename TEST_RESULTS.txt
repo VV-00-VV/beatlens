@@ -1,0 +1,7 @@
+clicks 90 -> bpm 90.00 conf 0.77 ok 1
+clicks 120 -> bpm 120.25 conf 0.62 ok 1
+clicks 140 -> bpm 139.75 conf 0.42 ok 1
+C major chord -> key C major conf 0.41 ok 1 err 
+A minor chord -> key A minor conf 0.50 ok 1
+WAV round-trip -> bpm 127.75 ok 1 sr 22050 ch 1
+ALL TESTS PASSED
