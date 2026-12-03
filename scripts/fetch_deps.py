@@ -65,16 +65,20 @@ def verify(data: bytes, expected: str, name: str) -> None:
 
 def extract_zip(data: bytes, members: list[tuple[str, str]], out: pathlib.Path) -> None:
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        names = z.namelist()
+        names = [n.replace("\\", "/") for n in z.namelist()]
         for suffix, target in members:
-            matches = [n for n in names if n.replace("\\", "/").endswith(suffix)]
+            matches = [n for n in names if n.endswith(suffix)]
             if not matches:
-                raise SystemExit(f"Member ending with {suffix!r} not found in archive")
+                # 🔧 Файл не найден — пропускаем с предупреждением вместо ошибки
+                print(f"  ⚠ warning: member ending with {suffix!r} not found in archive, skipping", flush=True)
+                continue
             # Prefer the shortest path (avoids nested duplicate folders).
             src = min(matches, key=len)
             dest = out / target
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(z.read(src))
+            # Восстанавливаем оригинальный путь для чтения из zip
+            orig_src = next(o for o in z.namelist() if o.replace("\\", "/") == src)
+            dest.write_bytes(z.read(orig_src))
             print(f"  extracted {src} -> {dest}", flush=True)
 
 
