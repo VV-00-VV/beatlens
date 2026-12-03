@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Download pinned Windows helper binaries for the BeatLens installer.
-
-Run from the repository root:
-    python scripts/fetch_deps.py --out vendor
-
-The installer bundles these tools so the end user does not need to install
-Python, FFmpeg or Deno separately. Downloads still require internet access.
-"""
+"""Download pinned Windows helper binaries for the BeatLens installer."""
 from __future__ import annotations
 
 import argparse
@@ -32,9 +25,6 @@ DEPS = {
         "kind": "zip",
         "members": [
             ("deno.exe", "tools/deno.exe"),
-            ("LICENSE.md", "licenses/Deno-LICENSE.md"),   # ← ЭТУ СТРОКУ УДАЛИТЬ
-        ],
-    },
         ],
     },
     "ffmpeg": {
@@ -50,7 +40,7 @@ DEPS = {
 }
 
 
-def download(url: str) -> bytes:
+def download(url):
     print(f"Downloading {url}", flush=True)
     req = urllib.request.Request(url, headers={"User-Agent": "BeatLens-build/0.1"})
     with urllib.request.urlopen(req, timeout=300) as r:
@@ -59,38 +49,33 @@ def download(url: str) -> bytes:
     return data
 
 
-def verify(data: bytes, expected: str, name: str) -> None:
+def verify(data, expected, name):
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
-        raise SystemExit(f"SHA256 mismatch for {name}\n  expected {expected}\n  actual   {actual}")
+        raise SystemExit(f"SHA256 mismatch for {name}")
 
 
-def extract_zip(data: bytes, members: list[tuple[str, str]], out: pathlib.Path) -> None:
+def extract_zip(data, members, out):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        names = [n.replace("\\", "/") for n in z.namelist()]
+        names = z.namelist()
         for suffix, target in members:
-            matches = [n for n in names if n.endswith(suffix)]
+            matches = [n for n in names if n.replace("\\", "/").endswith(suffix)]
             if not matches:
-                # 🔧 Файл не найден — пропускаем с предупреждением вместо ошибки
-                             print(f"  [WARN] member ending with {suffix!r} not found in archive, skipping", flush=True)
+                print(f"  warning: {suffix} not found, skipping", flush=True)
                 continue
-            # Prefer the shortest path (avoids nested duplicate folders).
             src = min(matches, key=len)
             dest = out / target
             dest.parent.mkdir(parents=True, exist_ok=True)
-            # Восстанавливаем оригинальный путь для чтения из zip
-            orig_src = next(o for o in z.namelist() if o.replace("\\", "/") == src)
-            dest.write_bytes(z.read(orig_src))
+            dest.write_bytes(z.read(src))
             print(f"  extracted {src} -> {dest}", flush=True)
 
 
-def main() -> int:
+def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="vendor", help="Output directory (default: vendor)")
+    ap.add_argument("--out", default="vendor")
     args = ap.parse_args()
-    out = (ROOT / args.out).resolve() if not pathlib.Path(args.out).is_absolute() else pathlib.Path(args.out)
+    out = (ROOT / args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-
     versions = []
     for name, dep in DEPS.items():
         data = download(dep["url"])
@@ -103,7 +88,6 @@ def main() -> int:
         else:
             extract_zip(data, dep["members"], out)
         versions.append(f"{name}: {dep['url']}")
-
     (out / "tools" / "VERSIONS.txt").write_text("\n".join(versions) + "\n", encoding="utf-8")
     print(f"Done. Tools are in {out / 'tools'}")
     return 0
