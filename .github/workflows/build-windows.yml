@@ -23,8 +23,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      # 🔧 НОВЫЙ ШАГ: настраиваем MSVC-окружение, чтобы CMake нашёл компилятор
+      - uses: ilammy/msvc-dev-cmd@v1
+
       - name: Configure
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBEATLENS_BUILD_TESTS=ON -DBEATLENS_BUILD_PLUGIN=ON
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBEATLENS_BUILD_TESTS=ON -DBEATLENS_BUILD_PLUGIN=ON
 
       - name: Build
         run: cmake --build build --config Release --parallel
